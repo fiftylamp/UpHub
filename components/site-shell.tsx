@@ -62,7 +62,7 @@ export function SiteShell({
         </Link>
         <div className="sidebar-foot">
           <span className="status-dot" />
-          {demoMode ? "Données de démonstration" : "Connecté à Supabase"}
+          {demoMode ? "Données de démonstration" : "Supabase configuré"}
         </div>
       </aside>
 
@@ -85,6 +85,12 @@ export function SiteShell({
             <Link href="/connexion?inscription=1" className="button button-primary button-small">Rejoindre</Link>
           </div>
         </header>
+        {demoMode && (
+          <div className="demo-banner" role="status">
+            <strong>Mode démonstration — lecture seule.</strong>
+            <span>Les données sont fictives et les modifications ne sont pas enregistrées.</span>
+          </div>
+        )}
         <div className="content-wrap">{children}</div>
         <nav className="mobile-nav" aria-label="Navigation mobile">
           {links.map((link) => {

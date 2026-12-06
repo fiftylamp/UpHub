@@ -25,14 +25,16 @@ npm ci
 cp .env.example .env.local
 ```
 
-Dans `.env.local`, remplace les valeurs d'exemple par l'URL de ton projet Supabase et sa clé `anon`/publishable. Cette clé est destinée au client public Supabase; les politiques RLS protègent les données. Ne place jamais une clé `service_role` dans les variables `NEXT_PUBLIC_*` ni dans le navigateur.
+Crée un projet Supabase, puis copie son URL et sa clé publique `anon` ou publishable depuis les paramètres API du projet dans `.env.local`. Cette clé est destinée au client public Supabase ; les politiques RLS protègent les données. Ne place jamais une clé `service_role` ou secrète dans les variables `NEXT_PUBLIC_*` ni dans le navigateur. Les variables publiques sont intégrées lors du build Next.js : configure-les avant `npm run build` et reconstruis l'application après modification.
 
-Dans l'éditeur SQL Supabase, exécute dans l'ordre :
+Dans le tableau de bord Supabase, ouvre **SQL Editor**, sélectionne le bon projet et exécute le contenu complet de chaque fichier dans cet ordre :
 
-1. `supabase/migrations/202612060001_initial_schema.sql`
-2. `supabase/seed.sql`
+1. `supabase/migrations/202612060001_initial_schema.sql` — une seule fois sur une base Supabase vierge pour UpHub. Cette migration crée les tables, déclencheurs, vues et politiques RLS ; elle n'est pas réexécutable telle quelle. En cas d'échec, vérifie l'état de la base avant toute nouvelle tentative.
+2. `supabase/seed.sql` — facultatif, pour charger les jeux et communautés de démonstration. Il met à jour les entrées ayant les mêmes slugs : ne le relance pas sur des données personnalisées sans vérifier son contenu.
 
-Active la confirmation par e-mail dans les paramètres Supabase Auth si elle est souhaitée. Le déclencheur SQL crée le profil lors de l'inscription. Le propriétaire d'une communauté est automatiquement membre. Les rôles privilégiés sont lus depuis les claims `app_metadata` gérés côté serveur; aucun rôle admin n'est modifiable depuis le profil public.
+Dans **Authentication**, configure le fournisseur e-mail, l'URL du site et les URL de redirection correspondant à ton environnement, ainsi que la confirmation par e-mail et l'envoi SMTP selon tes besoins. Le déclencheur SQL crée le profil lors de l'inscription. Lorsqu'une communauté a un propriétaire, celui-ci est automatiquement membre ; les communautés du seed n'ont pas de propriétaire ni de membres initiaux.
+
+La migration et les opérations authentifiées doivent être vérifiées sur ton propre projet Supabase : elles nécessitent l'accès à sa base et à sa configuration Auth.
 
 Lance ensuite :
 
@@ -40,7 +42,7 @@ Lance ensuite :
 npm run dev
 ```
 
-Ouvre [http://localhost:3000](http://localhost:3000). Sans configuration Supabase, le site affiche des données de démonstration et les actions d'écriture restent désactivées. Les images du contenu de démonstration sont servies par Unsplash; remplace-les par tes propres médias avant une mise en production.
+Ouvre [http://localhost:3000](http://localhost:3000). Si l'une des deux variables Supabase est absente ou vide, le site affiche un bandeau de démonstration et reste en lecture seule. Des valeurs factices mais non vides ne déclenchent pas ce mode : supprime-les pour une démo locale. Les images du contenu de démonstration sont servies par Unsplash ; remplace-les par tes propres médias avant une mise en production.
 
 ## Vérifications
 
@@ -49,6 +51,8 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+Le workflow `.github/workflows/codeql.yml` analyse JavaScript et TypeScript sur les pull requests vers `main`, les pushes vers `main` et à la demande. Pour publier les résultats, un administrateur doit activer GitHub Actions et l'analyse de code CodeQL en configuration avancée dans les paramètres de sécurité du dépôt, selon son éligibilité et ses permissions. Une exécution réussie doit être vérifiée dans l'onglet Actions après la publication du workflow ; le fichier seul ne prouve pas qu'une analyse a réussi.
 
 ## Structure
 
@@ -63,4 +67,4 @@ supabase/seed.sql        Catalogue et communautés de démonstration
 
 ## Rôles et sécurité
 
-Les requêtes du navigateur utilisent uniquement la clé publique Supabase. L'accès aux écritures est validé par les politiques RLS et l'identité Supabase, jamais par un rôle envoyé par le formulaire. Les rôles `member`, `premium`, `moderator` et `admin` doivent être attribués via les claims `app_metadata` côté serveur; la facturation et l'interface d'administration restent à construire. Les règles RLS couvrent les profils, les jeux, les communautés, les membres et les publications.
+Les requêtes du navigateur utilisent uniquement la clé publique Supabase. L'accès aux écritures est validé par les politiques RLS et l'identité Supabase, jamais par un rôle envoyé par le formulaire. Les rôles privilégiés sont lus depuis les claims `app_metadata` gérés côté serveur ; aucun rôle admin n'est modifiable depuis le profil public. Dans la migration actuelle, les rôles `moderator` et `admin` disposent tous deux de droits étendus sur les profils, jeux, communautés et publications : ne les attribue qu'à des personnes de confiance. La facturation et les interfaces d'administration et de modération restent à construire.

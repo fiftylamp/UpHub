@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export function AuthForm({ initialMode }: { initialMode: "signin" | "signup" }) {
   const [mode, setMode] = useState(initialMode);
@@ -55,7 +56,7 @@ export function AuthForm({ initialMode }: { initialMode: "signin" | "signup" }) 
         <label>Adresse e-mail<input name="email" type="email" required autoComplete="email" placeholder="toi@exemple.fr" /></label>
         <label>Mot de passe<input name="password" type="password" required minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="8 caractères minimum" /></label>
         {message && <p className="form-message auth-message" role="status">{message}</p>}
-        <button type="submit" className="button button-primary auth-submit" disabled={busy}>{busy ? "Un instant..." : mode === "signup" ? "Créer mon compte" : "Se connecter"} <Icon name="arrow" size={17} /></button>
+        <button type="submit" className="button button-primary auth-submit" disabled={busy || !isSupabaseConfigured()}>{busy ? "Un instant..." : mode === "signup" ? "Créer mon compte" : "Se connecter"} <Icon name="arrow" size={17} /></button>
       </form>
       <p className="auth-legal">En continuant, tu acceptes les conditions d’utilisation d’UpHub.</p>
       <div className="auth-secure"><Icon name="shield" size={16} /><span>Tes données restent protégées. Ton mot de passe n’est jamais stocké par UpHub.</span></div>

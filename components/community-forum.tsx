@@ -131,7 +131,7 @@ export function CommunityForum({ communityId, posts }: { communityId: string; po
                   <div className="post-meta"><strong>{profile?.username ?? "Joueur UpHub"}</strong><span>{new Date(post.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></div>
                   <h3>{post.title}</h3><p>{post.content}</p>
                   <div className="post-actions">
-                    <button className={`post-action${likedPosts.has(post.id) ? " liked" : ""}`} type="button" onClick={() => toggleReaction(post.id)}><Icon name="heart" size={15} />{post.reaction_count} J’aime</button>
+                    <button className={`post-action${likedPosts.has(post.id) ? " liked" : ""}`} type="button" disabled={!supabase} onClick={() => toggleReaction(post.id)}><Icon name="heart" size={15} />{post.reaction_count} J’aime</button>
                     <details className="comment-details">
                       <summary><Icon name="message" size={15} />{post.comments.length} réponse{post.comments.length === 1 ? "" : "s"}</summary>
                       <div className="comment-list">
@@ -140,8 +140,8 @@ export function CommunityForum({ communityId, posts }: { communityId: string; po
                           return <div className="forum-comment" key={comment.id}><strong>{commentAuthor?.username ?? "Joueur UpHub"}</strong><p>{comment.content}</p></div>;
                         })}
                         <form className="comment-form" onSubmit={(event) => addComment(event, post.id)}>
-                          <input name="content" required minLength={2} maxLength={1000} placeholder="Écris une réponse..." aria-label="Écris une réponse" />
-                          <button className="icon-button" aria-label="Envoyer la réponse"><Icon name="arrow" size={15} /></button>
+                          <input name="content" required minLength={2} maxLength={1000} placeholder="Écris une réponse..." aria-label="Écris une réponse" disabled={!supabase} />
+                          <button className="icon-button" aria-label="Envoyer la réponse" disabled={!supabase}><Icon name="arrow" size={15} /></button>
                         </form>
                       </div>
                     </details>
@@ -157,10 +157,10 @@ export function CommunityForum({ communityId, posts }: { communityId: string; po
         <h2>La parole est à toi.</h2>
         <p>Partage un conseil, pose une question ou propose une partie.</p>
         <form onSubmit={submitPost}>
-          <label>Titre<input required name="title" minLength={3} maxLength={100} placeholder="De quoi veux-tu parler ?" /></label>
-          <label>Message<textarea required name="content" minLength={3} maxLength={2000} placeholder="Écris ton message..." /></label>
+          <label>Titre<input required name="title" minLength={3} maxLength={100} placeholder="De quoi veux-tu parler ?" disabled={!supabase} /></label>
+          <label>Message<textarea required name="content" minLength={3} maxLength={2000} placeholder="Écris ton message..." disabled={!supabase} /></label>
           {message && <p className="form-message">{message}</p>}
-          <button className="button button-primary" disabled={busy}>{busy ? "Publication..." : "Publier"} <Icon name="arrow" size={16} /></button>
+          <button className="button button-primary" disabled={busy || !supabase}>{busy ? "Publication..." : "Publier"} <Icon name="arrow" size={16} /></button>
         </form>
       </aside>
       {message && <p className="form-message forum-message" role="status">{message}</p>}

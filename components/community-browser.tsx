@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Community, Game } from "@/lib/demo-data";
 
 function makeSlug(value: string) {
@@ -22,6 +23,7 @@ export function CommunityBrowser({ communities, games }: { communities: Communit
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const demoMode = !isSupabaseConfigured();
 
   async function createCommunity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +86,7 @@ export function CommunityBrowser({ communities, games }: { communities: Communit
     <>
       <div className="community-toolbar">
         <p>{communities.length} communautés</p>
-        <button className="button button-primary" onClick={() => setShowForm((value) => !value)}><Icon name="plus" size={17} /> Créer une communauté</button>
+        <button className="button button-primary" disabled={demoMode} onClick={() => setShowForm((value) => !value)}><Icon name="plus" size={17} /> Créer une communauté</button>
       </div>
       {showForm && (
         <form className="create-community-form" onSubmit={createCommunity}>
@@ -109,7 +111,7 @@ export function CommunityBrowser({ communities, games }: { communities: Communit
               <div className="community-card-title"><h2><Link href={`/communautes/${community.slug}`}>{community.name}</Link></h2><span className="community-activity">À découvrir</span></div>
               <p>{community.description}</p>
               <div className="community-card-meta"><span><Icon name="users" size={15} />{community.member_count.toLocaleString("fr-FR")} membres</span><span>{games.find((game) => game.id === community.game_id)?.title ?? "Communauté gaming"}</span></div>
-              <button className="button button-outline join-button" onClick={() => joinCommunity(community.id)}>Rejoindre <Icon name="arrow" size={15} /></button>
+              <button className="button button-outline join-button" disabled={demoMode} onClick={() => joinCommunity(community.id)}>Rejoindre <Icon name="arrow" size={15} /></button>
             </div>
           </article>
         ))}
