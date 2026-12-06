@@ -15,7 +15,7 @@ Les tournois, paiements et abonnements premium, streaming, liste d'amis, mission
 
 ## Prérequis
 
-- Node.js 20.9 ou plus récent et npm.
+- Node.js 22 ou plus récent et npm.
 - Un projet Supabase avec Auth et une base PostgreSQL.
 
 ## Installation locale
