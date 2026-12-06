@@ -217,7 +217,17 @@ create policy "Members publish in their communities"
   );
 create policy "Authors and admins manage community posts"
   on public.community_posts for update using (auth.uid() = author_id or public.is_uphub_admin())
-  with check (auth.uid() = author_id or public.is_uphub_admin());
+  with check (
+    public.is_uphub_admin()
+    or (
+      auth.uid() = author_id
+      and exists (
+        select 1 from public.community_members
+        where community_members.community_id = community_posts.community_id
+          and community_members.user_id = auth.uid()
+      )
+    )
+  );
 create policy "Authors and admins delete community posts"
   on public.community_posts for delete using (auth.uid() = author_id or public.is_uphub_admin());
 
